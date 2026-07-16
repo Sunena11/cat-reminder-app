@@ -3,6 +3,7 @@ import './App.css'
 import ReminderForm from './components/ReminderForm'
 import ReminderList from './components/ReminderList'
 import CatNotification from './components/CatNotification'
+import WalkingCatBanner from './components/WalkingCatBanner'
 import type { Reminder } from './types'
 
 declare global {
@@ -21,14 +22,18 @@ declare global {
 function App() {
   const [reminders, setReminders] = useState<Reminder[]>([])
   const [showCat, setShowCat] = useState(false)
+  const [showWalkingCat, setShowWalkingCat] = useState(false)
   const [catMessage, setCatMessage] = useState({ title: '', message: '' })
 
   useEffect(() => {
     loadReminders()
     window.electronAPI?.onCatNotification((data) => {
       setCatMessage(data)
+      setShowWalkingCat(true)
       setShowCat(true)
-      setTimeout(() => setShowCat(false), 5000)
+      setTimeout(() => {
+        setShowCat(false)
+      }, 5000)
     })
   }, [])
 
@@ -74,6 +79,13 @@ function App() {
       </main>
 
       {showCat && <CatNotification title={catMessage.title} message={catMessage.message} />}
+      {showWalkingCat && (
+        <WalkingCatBanner
+          title={catMessage.title}
+          message={catMessage.message}
+          onClose={() => setShowWalkingCat(false)}
+        />
+      )}
     </div>
   )
 }
